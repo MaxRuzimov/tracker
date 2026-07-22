@@ -2,49 +2,48 @@ name: Build Android APK
 
 on:
   push:
-      branches: [ main, master ]
-        workflow_dispatch: {}
+    branches: [ main, master ]
+  workflow_dispatch: {}
 
-        jobs:
-          build:
-              runs-on: ubuntu-latest
-                  steps:
-                        - name: Repo'ni yuklab olish
-                                uses: actions/checkout@v4
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repo'ni yuklab olish
+        uses: actions/checkout@v4
 
-                                      - name: Node.js o'rnatish
-                                              uses: actions/setup-node@v4
-                                                      with:
-                                                                node-version: 20
+      - name: Node.js o'rnatish
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-                                                                      - name: Java o'rnatish
-                                                                              uses: actions/setup-java@v4
-                                                                                      with:
-                                                                                                distribution: temurin
-                                                                                                          java-version: '17'
-                                                                                                          
-                                                                                                                - name: Android SDK o'rnatish
-                                                                                                                        uses: android-actions/setup-android@v3
-                                                                                                                        
-                                                                                                                              - name: npm paketlarni o'rnatish
-                                                                                                                                      run: npm install
-                                                                                                                                      
-                                                                                                                                            - name: Android platformasini qo'shish
-                                                                                                                                                    run: npx cap add android
-                                                                                                                                                    
-                                                                                                                                                          - name: Capacitor sync
-                                                                                                                                                                  run: npx cap sync android
-                                                                                                                                                                  
-                                                                                                                                                                        - name: gradlew'ga ruxsat berish
-                                                                                                                                                                                run: chmod +x android/gradlew
-                                                                                                                                                                                
-                                                                                                                                                                                      - name: Debug APK qurish
-                                                                                                                                                                                              working-directory: android
-                                                                                                                                                                                                      run: ./gradlew assembleDebug --no-daemon
-                                                                                                                                                                                                      
-                                                                                                                                                                                                            - name: APK'ni artifact sifatida yuklash
-                                                                                                                                                                                                                    uses: actions/upload-artifact@v4
-                                                                                                                                                                                                                            with:
-                                                                                                                                                                                                                                      name: kunlik-amal-debug-apk
-                                                                                                                                                                                                                                                path: android/app/build/outputs/apk/debug/app-debug.apk
-                                                                                                                                                                                                                                                
+      - name: Java o'rnatish
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK o'rnatish
+        uses: android-actions/setup-android@v3
+
+      - name: npm paketlarni o'rnatish
+        run: npm install
+
+      - name: Android platformasini qo'shish
+        run: npx cap add android
+
+      - name: Capacitor sync
+        run: npx cap sync android
+
+      - name: gradlew'ga ruxsat berish
+        run: chmod +x android/gradlew
+
+      - name: Debug APK qurish
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: APK'ni artifact sifatida yuklash
+        uses: actions/upload-artifact@v4
+        with:
+          name: kunlik-amal-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
