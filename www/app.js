@@ -360,6 +360,12 @@
     });
     html += '</select>';
 
+    html += '<div class="card-title">' + t('settingsMadhab') + '</div>';
+    html += '<div class="btn-row">';
+    html += '<button class="choice-btn' + (state.settings.asrFactor === 1 ? ' active' : '') + '" data-asr="1">' + t('madhabStandard') + '</button>';
+    html += '<button class="choice-btn' + (state.settings.asrFactor === 2 ? ' active' : '') + '" data-asr="2">' + t('madhabHanafi') + '</button>';
+    html += '</div>';
+
     html += '<div class="card-title">' + t('settingsNotifications') + '</div>';
     html += '<label class="switch-row"><span>' + t('notificationsEnable') + '</span>';
     html += '<input type="checkbox" id="notifToggle" ' + (state.settings.notificationsEnabled ? 'checked' : '') + '></label>';
@@ -418,6 +424,15 @@
       todayTimesCache = null;
       persist();
       scheduleAllNotifications();
+    });
+    el.querySelectorAll('[data-asr]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.settings.asrFactor = parseInt(btn.dataset.asr, 10);
+        todayTimesCache = null;
+        persist();
+        scheduleAllNotifications();
+        renderSettings();
+      });
     });
     document.getElementById('notifToggle').addEventListener('change', function (e) {
       state.settings.notificationsEnabled = e.target.checked;
