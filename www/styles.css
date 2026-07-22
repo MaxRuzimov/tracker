@@ -73,6 +73,10 @@ body {
   margin: 4px 0 12px;
 }
 
+.hint-error {
+  color: var(--danger);
+}
+
 .banner {
   background: rgba(227, 168, 87, 0.15);
   border: 1px solid var(--accent);

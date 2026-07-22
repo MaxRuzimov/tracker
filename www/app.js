@@ -19,6 +19,7 @@
   };
 
   var pendingWeeklyAlert = null; // {monday, sunday, done, missed, total}
+  var locationError = false;
 
   function persist() { Store.save(state); }
 
@@ -58,13 +59,30 @@
   function detectLocation() {
     return new Promise(function (resolve, reject) {
       if (isNative() && window.Capacitor.Plugins.Geolocation) {
-        window.Capacitor.Plugins.Geolocation.getCurrentPosition().then(function (pos) {
-          resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude });
-        }, reject);
+        var Geo = window.Capacitor.Plugins.Geolocation;
+        // getCurrentPosition() alone does not reliably trigger the Android
+        // permission prompt; it must be requested explicitly first.
+        Geo.requestPermissions()
+          .then(function (status) {
+            if (status.location === 'denied' || status.coarseLocation === 'denied') {
+              throw new Error('location permission denied');
+            }
+            return Geo.getCurrentPosition();
+          })
+          .then(function (pos) {
+            resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude });
+          })
+          .catch(function (err) {
+            console.error('Geolocation failed:', err);
+            reject(err);
+          });
       } else if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(function (pos) {
           resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude });
-        }, reject, { timeout: 10000 });
+        }, function (err) {
+          console.error('Geolocation failed:', err);
+          reject(err);
+        }, { timeout: 10000 });
       } else {
         reject(new Error('no geolocation'));
       }
@@ -327,6 +345,7 @@
 
     html += '<div class="card-title">' + t('settingsLocation') + '</div>';
     html += '<p class="hint">' + (hasLocation() ? loc.lat.toFixed(4) + ', ' + loc.lon.toFixed(4) : t('noLocation')) + '</p>';
+    if (locationError) html += '<p class="hint hint-error">' + t('locationError') + '</p>';
     html += '<button id="detectLoc" class="primary-btn">' + t('useLocation') + '</button>';
     html += '<div class="manual-loc">';
     html += '<input type="number" step="0.0001" id="latInput" placeholder="' + t('latitude') + '" value="' + (loc.lat != null ? loc.lat : '') + '">';
@@ -371,6 +390,7 @@
     document.getElementById('detectLoc').addEventListener('click', function () {
       var btn = document.getElementById('detectLoc');
       btn.textContent = t('locating');
+      locationError = false;
       detectLocation().then(function (coords) {
         state.settings.location = { lat: coords.lat, lon: coords.lon, auto: true };
         todayTimesCache = null;
@@ -378,6 +398,7 @@
         scheduleAllNotifications();
         render();
       }).catch(function () {
+        locationError = true;
         renderSettings();
       });
     });
@@ -436,7 +457,9 @@
       persist();
       scheduleAllNotifications();
       render();
-    }).catch(function () {});
+    }).catch(function () {
+      locationError = true;
+    });
   } else {
     scheduleAllNotifications();
   }
