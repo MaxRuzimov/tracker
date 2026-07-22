@@ -32,6 +32,23 @@ jobs:
       - name: Android platformasini qo'shish
         run: npx cap add android
 
+      - name: Manzil ruxsatlarini qo'shish
+        run: |
+          python3 - <<'PYEOF'
+          import re
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path) as f:
+              content = f.read()
+          perms = (
+              '    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n'
+              '    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n'
+          )
+          content = re.sub(r'(<manifest[^>]*>)', r'\1\n' + perms, content, count=1)
+          with open(path, "w") as f:
+              f.write(content)
+          PYEOF
+          cat android/app/src/main/AndroidManifest.xml
+
       - name: Capacitor sync
         run: npx cap sync android
 
