@@ -1,0 +1,15 @@
+{
+  "appId": "uz.kunlikamal.app",
+      "appName": "Kunlik Amal",
+      "webDir": "www",
+      "backgroundColor": "#0E1526",
+      "server": {
+    "androidScheme": "https"
+      },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+              "iconColor": "#E3A857"
+        }
+  }
+}
